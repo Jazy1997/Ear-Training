@@ -635,18 +635,23 @@ function playNoteControlled(semitones, t0, t1, t2, t3, voiceScale) {
 function playIntervalStyled(rootSt, targetSt, style, ms) {
   stopAllSounds();
   const ctx = getCtx(), now = ctx.currentTime, d = ms / 1000;
+  const end = now + 2.6; // entrambe le note finiscono qui
+
   if (style === 'legato-tenuto') {
-    playNoteControlled(rootSt,   now,     now+.007, now+2.5,       now+2.8);
-    playNoteControlled(targetSt, now+d,   now+d+.007, now+d+2.5,   now+d+2.8);
+    // nota 1 parte subito, nota 2 parte dopo d secondi, entrambe finiscono a 'end'
+    playNoteControlled(rootSt,   now,     now+.007, end-.15,     end);
+    playNoteControlled(targetSt, now+d,   now+d+.007, end-.15,   end);
   } else if (style === 'legato-non-tenuto') {
+    // nota 1 si rilascia quando parte nota 2; nota 2 finisce a 'end'
     const rel = Math.max(now + .05, now + d - .04);
-    playNoteControlled(rootSt,   now,     now+.007, rel,           now+d);
-    playNoteControlled(targetSt, now+d,   now+d+.007, now+d+2.5,   now+d+2.8);
+    playNoteControlled(rootSt,   now,     now+.007, rel,         now+d);
+    playNoteControlled(targetSt, now+d,   now+d+.007, end-.15,   end);
   } else {
+    // staccato: note brevi separate, il timing controlla la pausa tra loro
     const sLen = .22;
-    playNoteControlled(rootSt,   now,           now+.007, now+sLen*.7,   now+sLen);
+    playNoteControlled(rootSt,   now,       now+.007, now+sLen*.7, now+sLen);
     const t2 = now + sLen + d;
-    playNoteControlled(targetSt, t2,            t2+.007,  t2+sLen*.7,    t2+sLen);
+    playNoteControlled(targetSt, t2,        t2+.007,  t2+sLen*.7,  t2+sLen);
   }
 }
 

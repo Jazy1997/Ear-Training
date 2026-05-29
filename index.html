@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ear Training</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0d0d1a;--surface:#16162a;--s2:#1e1e36;--s3:#252548;
+  --accent:#e8b86d;--down:#7b8ef0;--text:#e8e8f0;--dim:#6868a0;
+  --ok:#5de0d2;--err:#ff6b6b;--r:14px
+}
+body{
+  background:radial-gradient(ellipse at top,#1a1040 0%,var(--bg) 60%);
+  color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;
+  min-height:100vh;display:flex;flex-direction:column;
+  align-items:center;padding:28px 16px 60px
+}
+h1{font-size:1.5rem;font-weight:900;color:var(--accent);
+   letter-spacing:3px;text-transform:uppercase;text-align:center}
+.mode{color:var(--dim);font-size:.78rem;letter-spacing:1px;
+      text-align:center;margin:4px 0 14px}
+
+/* ── tab bar ── */
+.tab-bar{display:flex;gap:6px;margin-bottom:16px;width:100%;max-width:400px}
+.tab{flex:1;background:var(--s2);border:2px solid transparent;border-radius:9px;
+     color:var(--dim);cursor:pointer;font-family:inherit;font-size:.82rem;
+     font-weight:700;padding:10px 4px;transition:all .2s}
+.tab:hover{border-color:var(--accent);color:var(--accent)}
+.tab.active{background:var(--accent);border-color:var(--accent);color:#111}
+
+.card{background:var(--surface);border:1px solid rgba(255,255,255,.06);
+      border-radius:var(--r);padding:24px;width:100%;max-width:400px}
+
+/* ── interval selector (mode 1) ── */
+.sel-title{color:var(--dim);font-size:.72rem;text-transform:uppercase;
+           letter-spacing:1px;margin-bottom:10px}
+.groups{display:flex;flex-direction:column;gap:9px}
+.group{display:flex;align-items:center;gap:8px}
+.glabel{color:var(--dim);font-size:.68rem;text-transform:uppercase;
+        letter-spacing:.5px;width:58px;flex-shrink:0}
+.ibtns{display:flex;gap:5px;flex-wrap:wrap}
+.ibtn{background:var(--s2);border:2px solid transparent;border-radius:7px;
+      color:var(--text);cursor:pointer;font-family:inherit;font-size:.82rem;
+      font-weight:700;min-width:44px;padding:6px 8px;text-align:center;
+      transition:border-color .15s,background .15s,color .15s}
+.ibtn:hover{border-color:var(--accent);color:var(--accent)}
+.ibtn.sel{background:var(--accent);border-color:var(--accent);color:#111}
+
+hr{border:none;border-top:1px solid var(--s3);margin:20px 0}
+
+/* ── note card ── */
+.ncard{background:var(--s2);border-radius:var(--r);
+       display:flex;flex-direction:column;align-items:center;
+       justify-content:center;gap:12px;min-height:168px;padding:24px 16px;
+       text-align:center;margin:12px 0}
+.dir-pill{border-radius:20px;font-size:.9rem;font-weight:900;
+          letter-spacing:1px;padding:5px 16px;transition:background .2s,color .2s}
+.dir-pill.up{background:var(--accent);color:#111}
+.dir-pill.down{background:var(--down);color:#fff}
+.nbig{font-size:5.5rem;font-weight:900;color:var(--accent);
+      line-height:1;letter-spacing:-2px;transition:color .3s}
+.qhint{color:var(--dim);font-size:.85rem}
+.qhint strong{color:var(--text)}
+
+/* ── buttons ── */
+.btn{border:none;border-radius:10px;cursor:pointer;font-family:inherit;
+     font-size:.9rem;font-weight:700;letter-spacing:.4px;padding:13px 20px;
+     transition:filter .15s,transform .1s;width:100%}
+.btn:hover:not(:disabled){filter:brightness(1.12);transform:translateY(-1px)}
+.btn:active:not(:disabled){transform:translateY(0)}
+.btn:disabled{cursor:not-allowed;filter:brightness(.45)}
+.btn-a{background:var(--accent);color:#111}
+.btn-ok{background:var(--ok);color:#0a2020}
+.btn-err{background:var(--err);color:#fff}
+.btn-play{background:var(--s3);border:2px solid var(--accent);
+          color:var(--accent);font-size:1.05rem;padding:9px 18px;width:auto}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.mt12{margin-top:12px}
+
+/* ── answer blocks (mode 1) ── */
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.ablock{background:var(--s2);border:2px solid transparent;border-radius:var(--r);
+        padding:14px;text-align:center;transition:border-color .2s,opacity .25s}
+.ablock.dimmed{opacity:.4}
+.ablock.active-up{border-color:var(--accent);opacity:1}
+.ablock.active-down{border-color:var(--down);opacity:1}
+.alabel{font-size:.68rem;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:8px}
+.alabel.up{color:var(--accent)}
+.alabel.down{color:var(--down)}
+.anote{color:var(--ok);font-size:2.6rem;font-weight:900;letter-spacing:-1px;margin-bottom:10px}
+.abtnset{display:flex;flex-direction:column;gap:6px}
+.btn-iv{background:var(--s3);border:2px solid var(--accent);border-radius:7px;
+        color:var(--accent);cursor:pointer;font-family:inherit;font-size:.75rem;
+        font-weight:600;padding:6px 8px;transition:all .15s;width:100%}
+.btn-iv:hover{background:var(--accent);color:#111}
+.btn-iv.d{border-color:var(--down);color:var(--down)}
+.btn-iv.d:hover{background:var(--down);color:#fff}
+.judge-hint{color:var(--dim);font-size:.82rem;text-align:center;margin:10px 0 4px}
+
+/* ── progress ── */
+.prog-row{display:flex;align-items:center;gap:7px;margin-bottom:7px}
+.prog-dir{font-size:.95rem;font-weight:900;width:14px;text-align:center;flex-shrink:0}
+.prog-dir.up{color:var(--accent)}
+.prog-dir.down{color:var(--down)}
+.dots{display:flex;flex-wrap:wrap;gap:4px;flex:1}
+.dot{background:var(--s3);border-radius:50%;height:8px;
+     transition:background .3s,transform .3s;width:8px;flex-shrink:0}
+.dot.done{background:var(--ok)}
+.dot.cur.up{background:var(--accent);transform:scale(1.4)}
+.dot.cur.down{background:var(--down);transform:scale(1.4)}
+.prog-count{color:var(--dim);font-size:.72rem;width:30px;text-align:right;flex-shrink:0}
+.pbar{background:var(--s3);border-radius:100px;height:5px;overflow:hidden;margin-top:4px}
+.pfill{background:linear-gradient(90deg,var(--accent),var(--down));
+       border-radius:100px;height:100%;transition:width .35s ease}
+
+/* ── win ── */
+.win{text-align:center;padding:20px 8px}
+.wicon{font-size:3.5rem;margin-bottom:12px}
+.wtitle{font-size:1.8rem;font-weight:900;color:var(--accent);margin-bottom:6px}
+.wsub{color:var(--dim);font-size:.88rem;margin-bottom:22px}
+
+/* ── interval multi-select (modes 2 & 3) ── */
+.iv-multi{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 14px}
+.iv-toggle{background:var(--s2);border:2px solid transparent;border-radius:7px;
+           color:var(--dim);cursor:pointer;font-family:inherit;font-size:.82rem;
+           font-weight:700;min-width:44px;padding:6px 8px;text-align:center;
+           transition:all .15s}
+.iv-toggle:hover{border-color:var(--accent);color:var(--accent)}
+.iv-toggle.on{background:var(--accent);border-color:var(--accent);color:#111}
+
+/* ── style selector ── */
+.style-row{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}
+.style-row2{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}
+.style-btn{background:var(--s2);border:2px solid transparent;border-radius:8px;
+           color:var(--dim);cursor:pointer;font-family:inherit;font-size:.78rem;
+           font-weight:600;padding:9px 4px;text-align:center;transition:all .15s}
+.style-btn:hover{border-color:var(--accent);color:var(--accent)}
+.style-btn.sel{border-color:var(--ok);color:var(--ok);background:rgba(93,224,210,.08)}
+
+/* ── timing row ── */
+.timing-row{margin:10px 0}
+.timing-label{display:block;color:var(--dim);font-size:.75rem;margin-bottom:6px}
+input[type=range]{width:100%;accent-color:var(--accent);cursor:pointer}
+
+/* ── reveal card (mode 2) ── */
+.rev-card{background:var(--s2);border-radius:var(--r);padding:20px;
+          margin:12px 0;text-align:center}
+.rev-iv{font-size:.95rem;color:var(--text);font-weight:700;margin-bottom:10px}
+.rev-note{font-size:3.8rem;font-weight:900;color:var(--ok);letter-spacing:-2px}
+
+/* ── register slider ── */
+.reg-wrap{margin:10px 0}
+.reg-track{position:relative;height:28px;background:var(--s3);border-radius:14px;
+           user-select:none;touch-action:none}
+.reg-band{position:absolute;top:0;height:100%;background:var(--accent);
+          border-radius:14px;opacity:.65;cursor:grab;min-width:8px}
+.reg-band:active{cursor:grabbing}
+.reg-labels{display:flex;justify-content:space-between;
+            font-size:.63rem;color:var(--dim);margin-top:4px;padding:0 2px}
+.reg-display{text-align:center;font-size:.82rem;color:var(--accent);
+             font-weight:700;margin-top:5px}
+
+/* ── stats ── */
+.stats-toggle{cursor:pointer;display:flex;justify-content:space-between;
+              align-items:center;color:var(--dim);font-size:.78rem;
+              margin-top:16px;padding:8px 0;border-top:1px solid var(--s3);
+              user-select:none;transition:color .15s}
+.stats-toggle:hover{color:var(--text)}
+.stat-row{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.stat-name{width:40px;font-size:.72rem;font-weight:700;flex-shrink:0}
+.stat-bar-wrap{flex:1;background:var(--s3);border-radius:100px;height:7px}
+.stat-bar-fill{height:100%;border-radius:100px;background:var(--ok);transition:width .3s}
+.stat-pct{width:34px;font-size:.72rem;color:var(--dim);text-align:right;flex-shrink:0}
+
+/* ── chord reveal (mode 3) ── */
+.chord-reveal{display:flex;flex-direction:column;align-items:center;gap:3px;
+              background:var(--s2);border-radius:var(--r);padding:18px;margin:12px 0}
+.chord-note{font-size:1.6rem;font-weight:900;color:var(--ok)}
+.chord-iv-label{font-size:.72rem;color:var(--dim);letter-spacing:.5px}
+
+/* ── utils ── */
+.hidden{display:none!important}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.fade-in{animation:fadeUp .3s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+.shake{animation:shake .35s ease}
+@keyframes pop{0%{transform:scale(1)}50%{transform:scale(1.08)}100%{transform:scale(1)}}
+.pop{animation:pop .25s ease}
+</style>
+</head>
+<body>
+
+<h1>Ear Training</h1>
+<p class="mode" id="modeLabel">Modalità 1 — Calcolo</p>
+
+<div class="tab-bar">
+  <button class="tab active" id="tab1" onclick="selectMode(1)">① Calcolo</button>
+  <button class="tab" id="tab2" onclick="selectMode(2)">② Ascolto</button>
+  <button class="tab" id="tab3" onclick="selectMode(3)">③ Generatore</button>
+</div>
+
+<div class="card">
+
+<!-- ═══════════ MODE 1 ═══════════ -->
+<div id="mode1">
+  <div id="isel">
+    <div class="sel-title">Scegli l'intervallo</div>
+    <div class="groups">
+      <div class="group"><span class="glabel">2e</span><div class="ibtns" data-g="2"></div></div>
+      <div class="group"><span class="glabel">3e</span><div class="ibtns" data-g="3"></div></div>
+      <div class="group"><span class="glabel">4e / 5e</span><div class="ibtns" data-g="45"></div></div>
+      <div class="group"><span class="glabel">6e / 7e</span><div class="ibtns" data-g="67"></div></div>
+      <div class="group"><span class="glabel">Ottava</span><div class="ibtns" data-g="8"></div></div>
+    </div>
+  </div>
+
+  <div id="game" class="hidden">
+    <hr>
+    <div id="pQ">
+      <p class="qhint" id="qText"></p>
+      <div class="ncard">
+        <div class="dir-pill" id="dirPill">↑ sopra</div>
+        <div class="nbig" id="rootEl">—</div>
+        <button class="btn btn-play" onclick="playCurrentNote()">♪ Ascolta</button>
+      </div>
+      <button class="btn btn-a" onclick="reveal()">Rivela la risposta</button>
+    </div>
+
+    <div id="pR" class="hidden">
+      <div class="answers fade-in">
+        <div class="ablock" id="blockUp">
+          <div class="alabel up">↑ Ascendente</div>
+          <div class="anote" id="ansUp">—</div>
+          <div class="abtnset">
+            <button class="btn-iv" onclick="playAnswerNote('up')">♪ Nota</button>
+            <button class="btn-iv" onclick="playInterval('up')">♪♪ Intervallo</button>
+          </div>
+        </div>
+        <div class="ablock" id="blockDown">
+          <div class="alabel down">↓ Discendente</div>
+          <div class="anote" id="ansDown">—</div>
+          <div class="abtnset">
+            <button class="btn-iv d" onclick="playAnswerNote('down')">♪ Nota</button>
+            <button class="btn-iv d" onclick="playInterval('down')">♪♪ Intervallo</button>
+          </div>
+        </div>
+      </div>
+      <p class="judge-hint" id="judgeHint">L'hai azzeccata?</p>
+      <div class="row2">
+        <button class="btn btn-ok" onclick="markCorrect()">✓ Sì</button>
+        <button class="btn btn-err" onclick="markWrong()">✗ No</button>
+      </div>
+    </div>
+
+    <div id="pW" class="hidden">
+      <div class="win fade-in">
+        <div class="wicon">🏆</div>
+        <div class="wtitle">Perfetto!</div>
+        <p class="wsub">Tutte e 42 le combinazioni azzeccate!</p>
+        <button class="btn btn-a" onclick="startRound()">Ricomincia</button>
+      </div>
+    </div>
+
+    <div id="prog" class="hidden">
+      <div class="prog-row">
+        <span class="prog-dir up">↑</span>
+        <div class="dots" id="dotsUp"></div>
+        <span class="prog-count" id="cntUp">0/21</span>
+      </div>
+      <div class="prog-row">
+        <span class="prog-dir down">↓</span>
+        <div class="dots" id="dotsDown"></div>
+        <span class="prog-count" id="cntDown">0/21</span>
+      </div>
+      <div class="pbar"><div class="pfill" id="pfill" style="width:0%"></div></div>
+    </div>
+  </div>
+</div><!-- /mode1 -->
+
+<!-- ═══════════ MODE 2 ═══════════ -->
+<div id="mode2" class="hidden">
+
+  <!-- setup panel -->
+  <div id="m2setup">
+    <div class="sel-title">Intervalli da riconoscere</div>
+    <div class="iv-multi" id="m2ivList"></div>
+
+    <div class="sel-title">Stile ascolto</div>
+    <div class="style-row">
+      <button class="style-btn sel" id="m2s0" onclick="m2_setStyle(0,'legato-tenuto')">Legato tenuto</button>
+      <button class="style-btn"    id="m2s1" onclick="m2_setStyle(1,'legato-non-tenuto')">Legato</button>
+      <button class="style-btn"    id="m2s2" onclick="m2_setStyle(2,'staccato')">Staccato</button>
+    </div>
+    <div class="timing-row">
+      <label class="timing-label" id="m2timingLabel">Overlap: 500ms</label>
+      <input type="range" id="m2timingSlider" min="100" max="1500" step="50" value="500"
+             oninput="m2_setTiming(this.value)">
+    </div>
+
+    <button class="btn btn-a mt12" id="m2startBtn" onclick="m2_start()" disabled>
+      Inizia (seleziona ≥ 2 intervalli)
+    </button>
+  </div>
+
+  <!-- game panel -->
+  <div id="m2game" class="hidden">
+    <hr>
+
+    <div id="m2pQ">
+      <p class="qhint">Che intervallo è? Calcola la nota risultante.</p>
+      <div class="ncard">
+        <div class="dir-pill" id="m2dirPill">↑ sopra</div>
+        <div class="nbig" id="m2rootEl">—</div>
+        <button class="btn btn-play" onclick="m2_replay()">♪ Riascolta</button>
+      </div>
+      <button class="btn btn-a" onclick="m2_reveal()">Rivela la risposta</button>
+    </div>
+
+    <div id="m2pR" class="hidden">
+      <div class="rev-card fade-in">
+        <div class="rev-iv" id="m2revIv">—</div>
+        <div class="rev-note" id="m2revNote">—</div>
+      </div>
+      <button class="btn btn-play mt12" style="width:100%" onclick="m2_replay()">♪ Riascolta intervallo</button>
+      <p class="judge-hint" id="m2judgeHint">Hai azzeccato?</p>
+      <div class="row2">
+        <button class="btn btn-ok" onclick="m2_judge(true)">✓ Sì</button>
+        <button class="btn btn-err" onclick="m2_judge(false)">✗ No</button>
+      </div>
+    </div>
+
+    <div id="m2pW" class="hidden">
+      <div class="win fade-in">
+        <div class="wicon">🏆</div>
+        <div class="wtitle">Perfetto!</div>
+        <p class="wsub">Tutte e 42 le note riconosciute!</p>
+        <button class="btn btn-a" onclick="m2_start()">Ricomincia</button>
+        <button class="btn mt12" style="background:var(--s3);color:var(--text)"
+                onclick="m2_backToSetup()">Cambia impostazioni</button>
+      </div>
+    </div>
+
+    <div id="m2prog">
+      <div class="prog-row">
+        <span class="prog-dir up">↑</span>
+        <div class="dots" id="m2dotsUp"></div>
+        <span class="prog-count" id="m2cntUp">0/21</span>
+      </div>
+      <div class="prog-row">
+        <span class="prog-dir down">↓</span>
+        <div class="dots" id="m2dotsDown"></div>
+        <span class="prog-count" id="m2cntDown">0/21</span>
+      </div>
+      <div class="pbar"><div class="pfill" id="m2pfill" style="width:0%"></div></div>
+    </div>
+
+    <div class="stats-toggle" onclick="m2_toggleStats()">
+      <span>Statistiche per intervallo</span><span id="m2statsArrow">▼</span>
+    </div>
+    <div id="m2statsPanel" class="hidden"></div>
+  </div>
+</div><!-- /mode2 -->
+
+<!-- ═══════════ MODE 3 ═══════════ -->
+<div id="mode3" class="hidden">
+
+  <div class="sel-title">Intervalli possibili</div>
+  <div class="iv-multi" id="m3ivList"></div>
+
+  <div class="sel-title">Numero di voci</div>
+  <div class="style-row">
+    <button class="style-btn sel" id="m3v2" onclick="m3_setVoices(this,2)">2 voci</button>
+    <button class="style-btn"    id="m3v3" onclick="m3_setVoices(this,3)">3 voci</button>
+    <button class="style-btn"    id="m3v4" onclick="m3_setVoices(this,4)">4 voci</button>
+  </div>
+
+  <div class="sel-title mt12">Esecuzione</div>
+  <div class="style-row2">
+    <button class="style-btn sel" id="m3simY" onclick="m3_setSim(true)">Simultaneo 🎼</button>
+    <button class="style-btn"    id="m3simN" onclick="m3_setSim(false)">Sequenziale ♩♩</button>
+  </div>
+
+  <div id="m3timingWrap" class="hidden timing-row">
+    <label class="timing-label" id="m3timingLabel">Timing: 400ms</label>
+    <input type="range" id="m3timingSlider" min="100" max="1500" step="50" value="400"
+           oninput="m3_setTiming(this.value)">
+  </div>
+
+  <div class="sel-title mt12">Registro</div>
+  <div class="reg-wrap">
+    <div class="reg-track" id="m3regTrack">
+      <div class="reg-band" id="m3regBand"></div>
+    </div>
+    <div class="reg-labels">
+      <span>C1</span><span>C2</span><span>C3</span><span>C4</span>
+      <span>C5</span><span>C6</span><span>C7</span>
+    </div>
+    <div class="reg-display" id="m3regDisplay">C3 – C5</div>
+  </div>
+
+  <hr>
+
+  <button class="btn btn-a" id="m3genBtn" onclick="m3_generate()" disabled>
+    Genera accordo
+  </button>
+
+  <div id="m3pQ" class="hidden">
+    <div class="ncard" style="min-height:90px;gap:10px">
+      <div style="color:var(--dim);font-size:.9rem">Che accordo / intervallo è?</div>
+      <button class="btn btn-play" onclick="m3_play()">♪ Riascolta</button>
+    </div>
+    <button class="btn btn-a mt12" onclick="m3_revealChord()">Rivela</button>
+  </div>
+
+  <div id="m3pR" class="hidden">
+    <div class="chord-reveal fade-in" id="m3chordDisplay"></div>
+    <button class="btn btn-play mt12" style="width:100%" onclick="m3_play()">♪ Riascolta</button>
+    <p class="judge-hint">Hai riconosciuto gli intervalli?</p>
+    <div class="row2">
+      <button class="btn btn-ok" onclick="m3_judge(true)">✓ Sì</button>
+      <button class="btn btn-err" onclick="m3_judge(false)">✗ No</button>
+    </div>
+  </div>
+
+  <div class="stats-toggle" onclick="m3_toggleStats()">
+    <span>Statistiche</span><span id="m3statsArrow">▼</span>
+  </div>
+  <div id="m3statsPanel" class="hidden"></div>
+
+</div><!-- /mode3 -->
+
+</div><!-- /card -->
+
+<script>
+// ── MUSIC THEORY ──────────────────────────────────────────────────────
+
+const ALL_NOTES = [
+  'C','C#','Cb','D','D#','Db','E','E#','Eb',
+  'F','F#','Fb','G','G#','Gb','A','A#','Ab','B','B#','Bb'
+];
+
+const NOTE_ST = {
+  C:0,'C#':1,Cb:-1,D:2,'D#':3,Db:1,E:4,'E#':5,Eb:3,
+  F:5,'F#':6,Fb:4,G:7,'G#':8,Gb:6,A:9,'A#':10,Ab:8,B:11,'B#':12,Bb:10
+};
+
+const LETTERS = ['C','D','E','F','G','A','B'];
+const LST = {C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+
+const INTERVALS = [
+  {n:'Minor 2nd',   a:'m2', g:'2',  d:1, s:1},
+  {n:'Major 2nd',   a:'M2', g:'2',  d:1, s:2},
+  {n:'Minor 3rd',   a:'m3', g:'3',  d:2, s:3},
+  {n:'Major 3rd',   a:'M3', g:'3',  d:2, s:4},
+  {n:'Perfect 4th', a:'P4', g:'45', d:3, s:5},
+  {n:'Aug 4th',     a:'A4', g:'45', d:3, s:6},
+  {n:'Dim 5th',     a:'d5', g:'45', d:4, s:6},
+  {n:'Perfect 5th', a:'P5', g:'45', d:4, s:7},
+  {n:'Minor 6th',   a:'m6', g:'67', d:5, s:8},
+  {n:'Major 6th',   a:'M6', g:'67', d:5, s:9},
+  {n:'Minor 7th',   a:'m7', g:'67', d:6, s:10},
+  {n:'Major 7th',   a:'M7', g:'67', d:6, s:11},
+  {n:'Octave',      a:'P8', g:'8',  d:7, s:12},
+];
+
+function displayNote(note) {
+  const map = {'#':'♯','b':'♭','x':'𝄪','bb':'𝄫'};
+  return note[0] + (map[note.slice(1)] || '');
+}
+
+function diffToAcc(d) {
+  return d===0?'':d===1?'#':d===-1?'b':d===2?'x':d===-2?'bb':'?';
+}
+
+function computeAnswer(root, iv, direction) {
+  const letter = root[0], acc = root.slice(1);
+  const accMap = {'':0,'#':1,'b':-1,'x':2,'bb':-2};
+  const accSt = accMap[acc] !== undefined ? accMap[acc] : 0;
+  const li = LETTERS.indexOf(letter);
+  const rootSt = ((LST[letter] + accSt) % 12 + 12) % 12;
+  const sign = direction === 'down' ? -1 : 1;
+  const tli = ((li + sign * iv.d) % 7 + 7) % 7;
+  const tLetter = LETTERS[tli];
+  const tNat = LST[tLetter];
+  const tTotal = ((rootSt + sign * iv.s) % 12 + 12) % 12;
+  let diff = ((tTotal - tNat) % 12 + 12) % 12;
+  if (diff > 6) diff -= 12;
+  return tLetter + diffToAcc(diff);
+}
+
+function semitoneToNoteName(st) {
+  const names = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+  return names[((st % 12) + 12) % 12] + Math.floor(st / 12);
+}
+
+function computeVoiceIntervals(stList) {
+  const res = [];
+  for (let i = 1; i < stList.length; i++) {
+    const diff = stList[i] - stList[i-1];
+    const iv = INTERVALS.find(iv => iv.s === diff);
+    res.push(iv ? {abbr:iv.a, name:iv.n, semitones:diff, idx:INTERVALS.indexOf(iv)}
+                : {abbr:'+'+diff, name:diff+' st', semitones:diff, idx:-1});
+  }
+  return res;
+}
+
+// ── AUDIO ──────────────────────────────────────────────────────────────
+
+let _ctx = null;
+function getCtx() {
+  if (!_ctx) _ctx = new (window.AudioContext || window.webkitAudioContext)();
+  if (_ctx.state === 'suspended') _ctx.resume();
+  return _ctx;
+}
+
+function playNote(semitones) {
+  const ctx = getCtx(), freq = 261.63 * Math.pow(2, semitones / 12), now = ctx.currentTime;
+  [[1,.55],[2,.22],[3,.12],[4,.06],[6,.03]].forEach(([h,amp]) => {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.connect(g); g.connect(ctx.destination);
+    o.type = 'sine'; o.frequency.value = freq * h;
+    g.gain.setValueAtTime(0, now);
+    g.gain.linearRampToValueAtTime(amp, now + .007);
+    g.gain.exponentialRampToValueAtTime(.0001, now + 2.3);
+    o.start(now); o.stop(now + 2.3);
+  });
+}
+
+function playNoteControlled(semitones, t0, t1, t2, t3) {
+  const ctx = getCtx(), freq = 261.63 * Math.pow(2, semitones / 12);
+  [[1,.55],[2,.22],[3,.12],[4,.06],[6,.03]].forEach(([h,amp]) => {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.connect(g); g.connect(ctx.destination);
+    o.type = 'sine'; o.frequency.value = freq * h;
+    g.gain.setValueAtTime(0, t0);
+    g.gain.linearRampToValueAtTime(amp, t1);
+    g.gain.setValueAtTime(amp, t2);
+    g.gain.exponentialRampToValueAtTime(.0001, t3);
+    o.start(t0); o.stop(t3);
+  });
+}
+
+function playIntervalStyled(rootSt, targetSt, style, ms) {
+  const ctx = getCtx(), now = ctx.currentTime, d = ms / 1000;
+  if (style === 'legato-tenuto') {
+    playNoteControlled(rootSt,   now,     now+.007, now+2.5,       now+2.8);
+    playNoteControlled(targetSt, now+d,   now+d+.007, now+d+2.5,   now+d+2.8);
+  } else if (style === 'legato-non-tenuto') {
+    const rel = Math.max(now + .05, now + d - .04);
+    playNoteControlled(rootSt,   now,     now+.007, rel,           now+d);
+    playNoteControlled(targetSt, now+d,   now+d+.007, now+d+2.5,   now+d+2.8);
+  } else {
+    const sLen = .22;
+    playNoteControlled(rootSt,   now,           now+.007, now+sLen*.7,   now+sLen);
+    const t2 = now + sLen + d;
+    playNoteControlled(targetSt, t2,            t2+.007,  t2+sLen*.7,    t2+sLen);
+  }
+}
+
+function playChord(stList, simultaneous, ms) {
+  const ctx = getCtx(), now = ctx.currentTime;
+  if (simultaneous) {
+    stList.forEach(st => playNote(st - 48));
+  } else {
+    const d = ms / 1000;
+    stList.forEach((st, i) => {
+      const t = now + i * d;
+      playNoteControlled(st - 48, t, t + .007, t + 1.5, t + 2.0);
+    });
+  }
+}
+
+// ── SHUFFLE ──────────────────────────────────────────────────────────
+
+function shuffle(a) {
+  const arr = [...a];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+// ── TAB NAVIGATION ───────────────────────────────────────────────────
+
+const modeTitles = ['','Modalità 1 — Calcolo','Modalità 2 — Ascolto','Modalità 3 — Generatore'];
+let _regSliderInited = false;
+
+function selectMode(n) {
+  [1,2,3].forEach(i => {
+    document.getElementById('mode'+i).classList.toggle('hidden', i !== n);
+    document.getElementById('tab'+i).classList.toggle('active', i === n);
+  });
+  document.getElementById('modeLabel').textContent = modeTitles[n];
+  if (n === 3 && !_regSliderInited) initRegisterSlider();
+}
+
+// ════════════════════════════════════════════════════════════════════
+// MODE 1
+// ════════════════════════════════════════════════════════════════════
+
+const state = { ivIdx:null, poolUp:[], poolDown:[], counterUp:0, counterDown:0, note:null, direction:null };
+
+function pickDirection() {
+  const u = state.poolUp.length, d = state.poolDown.length;
+  if (!u) return 'down'; if (!d) return 'up';
+  return Math.random() * (u + d) < u ? 'up' : 'down';
+}
+
+function startRound() {
+  state.poolUp = shuffle([...ALL_NOTES]); state.poolDown = shuffle([...ALL_NOTES]);
+  state.counterUp = state.counterDown = 0;
+  buildDots(); updateProgress(); nextNote();
+}
+
+function nextNote() {
+  if (!state.poolUp.length && !state.poolDown.length) { showPhase('W'); return; }
+  state.direction = pickDirection();
+  state.note = (state.direction === 'up' ? state.poolUp : state.poolDown).pop();
+  showPhase('Q'); updateProgress();
+  setTimeout(playCurrentNote, 120);
+}
+
+function reveal() {
+  const iv = INTERVALS[state.ivIdx];
+  document.getElementById('ansUp').textContent   = displayNote(computeAnswer(state.note, iv, 'up'));
+  document.getElementById('ansDown').textContent = displayNote(computeAnswer(state.note, iv, 'down'));
+  const aid = state.direction === 'up' ? 'blockUp' : 'blockDown';
+  const bid = state.direction === 'up' ? 'blockDown' : 'blockUp';
+  document.getElementById(aid).className = 'ablock active-'+state.direction;
+  document.getElementById(bid).className = 'ablock dimmed';
+  document.getElementById('judgeHint').textContent =
+    `L'hai azzeccata? (${state.direction === 'up' ? '↑ ascendente' : '↓ discendente'})`;
+  showPhase('R');
+  playCurrentNote();
+  setTimeout(() => playAnswerNote(state.direction), 900);
+}
+
+function markCorrect() {
+  if (state.direction === 'up') state.counterUp++; else state.counterDown++;
+  const nb = document.getElementById('rootEl');
+  nb.style.color = 'var(--ok)';
+  setTimeout(() => { nb.style.color = ''; nextNote(); }, 320);
+}
+
+function markWrong() {
+  const dotsEl = document.getElementById(state.direction === 'up' ? 'dotsUp' : 'dotsDown');
+  dotsEl.classList.add('shake');
+  setTimeout(() => {
+    dotsEl.classList.remove('shake');
+    if (state.direction === 'up') { state.counterUp = 0; state.poolUp = shuffle([...ALL_NOTES]); }
+    else { state.counterDown = 0; state.poolDown = shuffle([...ALL_NOTES]); }
+    buildDots(); updateProgress(); nextNote();
+  }, 480);
+}
+
+function playCurrentNote() { if (NOTE_ST[state.note] !== undefined) playNote(NOTE_ST[state.note]); }
+function answerSt(dir) { const iv = INTERVALS[state.ivIdx]; return NOTE_ST[state.note] + (dir === 'down' ? -1 : 1) * iv.s; }
+function playAnswerNote(dir) { playNote(answerSt(dir)); }
+function playInterval(dir) { playCurrentNote(); setTimeout(() => playAnswerNote(dir), 900); }
+
+function showPhase(p) {
+  ['Q','R','W'].forEach(x => document.getElementById('p'+x).classList.toggle('hidden', x !== p));
+  document.getElementById('prog').classList.toggle('hidden', p === 'W');
+  if (p === 'Q') {
+    const iv = INTERVALS[state.ivIdx];
+    document.getElementById('qText').innerHTML = `Qual è la <strong>${iv.a}</strong> (${iv.n}) di...`;
+    const pill = document.getElementById('dirPill');
+    pill.textContent = state.direction === 'up' ? '↑ sopra' : '↓ sotto';
+    pill.className = 'dir-pill ' + state.direction;
+    const el = document.getElementById('rootEl');
+    el.textContent = displayNote(state.note);
+    el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
+  }
+}
+
+function buildDots() {
+  ['Up','Down'].forEach(dir => {
+    const c = document.getElementById('dots'+dir); c.innerHTML = '';
+    for (let i = 0; i < 21; i++) {
+      const d = document.createElement('div'); d.className = 'dot'; d.id = 'd'+dir+i; c.appendChild(d);
+    }
+  });
+}
+
+function updateProgress() {
+  const cu = state.counterUp, cd = state.counterDown;
+  document.getElementById('cntUp').textContent   = cu+'/21';
+  document.getElementById('cntDown').textContent = cd+'/21';
+  document.getElementById('pfill').style.width   = ((cu+cd)/42*100)+'%';
+  [{key:'Up',n:cu},{key:'Down',n:cd}].forEach(({key,n}) => {
+    const cls = key.toLowerCase();
+    for (let i = 0; i < 21; i++) {
+      const d = document.getElementById('d'+key+i); if (!d) continue;
+      d.className = i < n ? 'dot done' : i === n ? 'dot cur '+cls : 'dot';
+    }
+  });
+}
+
+function selectInterval(idx) {
+  state.ivIdx = idx;
+  document.querySelectorAll('.ibtn').forEach((b,i) => b.classList.toggle('sel', i === idx));
+  document.getElementById('game').classList.remove('hidden');
+  startRound();
+}
+
+// ════════════════════════════════════════════════════════════════════
+// MODE 2 — ASCOLTO
+// ════════════════════════════════════════════════════════════════════
+
+const state2 = {
+  selectedIvs: new Set(), style: 'legato-tenuto', timingMs: 500,
+  poolUp: [], poolDown: [], counterUp: 0, counterDown: 0,
+  currentIvIdx: null, currentNote: null, direction: null,
+  stats: {},
+};
+
+function m2_setStyle(btnIdx, style) {
+  state2.style = style;
+  [0,1,2].forEach(i => document.getElementById('m2s'+i).classList.toggle('sel', i === btnIdx));
+  m2_updateTimingLabel();
+}
+
+function m2_setTiming(v) {
+  state2.timingMs = +v; m2_updateTimingLabel();
+}
+
+function m2_updateTimingLabel() {
+  const v = state2.timingMs;
+  const labels = {'legato-tenuto':'Overlap: '+v+'ms','legato-non-tenuto':'Durata nota: '+v+'ms','staccato':'Pausa: '+v+'ms'};
+  document.getElementById('m2timingLabel').textContent = labels[state2.style] || 'Timing: '+v+'ms';
+}
+
+function m2_toggleInterval(btn, idx) {
+  if (state2.selectedIvs.has(idx)) { state2.selectedIvs.delete(idx); btn.classList.remove('on'); }
+  else { state2.selectedIvs.add(idx); btn.classList.add('on'); }
+  const ok = state2.selectedIvs.size >= 2;
+  const sb = document.getElementById('m2startBtn');
+  sb.disabled = !ok;
+  sb.textContent = ok ? 'Inizia ('+state2.selectedIvs.size+' intervalli)' : 'Inizia (seleziona ≥ 2 intervalli)';
+}
+
+function m2_start() {
+  state2.poolUp   = shuffle([...ALL_NOTES]);
+  state2.poolDown = shuffle([...ALL_NOTES]);
+  state2.counterUp = state2.counterDown = 0;
+  document.getElementById('m2setup').classList.add('hidden');
+  document.getElementById('m2game').classList.remove('hidden');
+  m2_buildDots(); m2_updateProgress(); m2_nextQuestion();
+}
+
+function m2_backToSetup() {
+  document.getElementById('m2game').classList.add('hidden');
+  document.getElementById('m2setup').classList.remove('hidden');
+}
+
+function m2_pickDirection() {
+  const u = state2.poolUp.length, d = state2.poolDown.length;
+  if (!u) return 'down'; if (!d) return 'up';
+  return Math.random() * (u + d) < u ? 'up' : 'down';
+}
+
+function m2_pickInterval() {
+  const dir = state2.direction;
+  const list = [...state2.selectedIvs];
+  const weights = list.map(idx => {
+    const s = (state2.stats[idx] || {})[dir];
+    return (!s || s.t === 0) ? 0.5 : 1 - s.c / s.t;
+  });
+  const total = weights.reduce((a,b) => a+b, 0);
+  if (total === 0) return list[Math.floor(Math.random() * list.length)];
+  let r = Math.random() * total;
+  for (let i = 0; i < list.length; i++) { r -= weights[i]; if (r <= 0) return list[i]; }
+  return list[list.length - 1];
+}
+
+function m2_nextQuestion() {
+  if (!state2.poolUp.length && !state2.poolDown.length) { m2_showPhase('W'); return; }
+  state2.direction    = m2_pickDirection();
+  state2.currentNote  = (state2.direction === 'up' ? state2.poolUp : state2.poolDown).pop();
+  state2.currentIvIdx = m2_pickInterval();
+  m2_showPhase('Q'); m2_updateProgress();
+  const rootSt   = NOTE_ST[state2.currentNote];
+  const targetSt = rootSt + (state2.direction === 'up' ? 1 : -1) * INTERVALS[state2.currentIvIdx].s;
+  setTimeout(() => playIntervalStyled(rootSt, targetSt, state2.style, state2.timingMs), 120);
+}
+
+function m2_replay() {
+  if (state2.currentNote === null) return;
+  const rootSt   = NOTE_ST[state2.currentNote];
+  const targetSt = rootSt + (state2.direction === 'up' ? 1 : -1) * INTERVALS[state2.currentIvIdx].s;
+  playIntervalStyled(rootSt, targetSt, state2.style, state2.timingMs);
+}
+
+function m2_reveal() {
+  const iv = INTERVALS[state2.currentIvIdx];
+  const arrow = state2.direction === 'up' ? '↑' : '↓';
+  document.getElementById('m2revIv').textContent   = iv.a + ' — ' + iv.n + ' ' + arrow;
+  document.getElementById('m2revNote').textContent = displayNote(computeAnswer(state2.currentNote, iv, state2.direction));
+  document.getElementById('m2judgeHint').textContent =
+    'Hai azzeccato? (' + (state2.direction === 'up' ? '↑ ascendente' : '↓ discendente') + ')';
+  m2_showPhase('R');
+}
+
+function m2_judge(correct) {
+  const dir = state2.direction, idx = state2.currentIvIdx;
+  if (!state2.stats[idx]) state2.stats[idx] = {};
+  if (!state2.stats[idx][dir]) state2.stats[idx][dir] = {c:0, t:0};
+  state2.stats[idx][dir].t++;
+  if (correct) {
+    state2.stats[idx][dir].c++;
+    if (dir === 'up') state2.counterUp++; else state2.counterDown++;
+    const nb = document.getElementById('m2rootEl');
+    nb.style.color = 'var(--ok)';
+    setTimeout(() => { nb.style.color = ''; m2_updateStats(); m2_nextQuestion(); }, 320);
+  } else {
+    const dotsEl = document.getElementById(dir === 'up' ? 'm2dotsUp' : 'm2dotsDown');
+    dotsEl.classList.add('shake');
+    setTimeout(() => {
+      dotsEl.classList.remove('shake');
+      if (dir === 'up') { state2.counterUp = 0; state2.poolUp = shuffle([...ALL_NOTES]); }
+      else { state2.counterDown = 0; state2.poolDown = shuffle([...ALL_NOTES]); }
+      m2_buildDots(); m2_updateProgress(); m2_updateStats(); m2_nextQuestion();
+    }, 480);
+  }
+}
+
+function m2_showPhase(p) {
+  ['Q','R','W'].forEach(x => document.getElementById('m2p'+x).classList.toggle('hidden', x !== p));
+  document.getElementById('m2prog').classList.toggle('hidden', p === 'W');
+  if (p === 'Q') {
+    const pill = document.getElementById('m2dirPill');
+    pill.textContent = state2.direction === 'up' ? '↑ sopra' : '↓ sotto';
+    pill.className   = 'dir-pill ' + state2.direction;
+    const el = document.getElementById('m2rootEl');
+    el.textContent = displayNote(state2.currentNote);
+    el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
+  }
+}
+
+function m2_buildDots() {
+  ['Up','Down'].forEach(dir => {
+    const c = document.getElementById('m2dots'+dir); c.innerHTML = '';
+    for (let i = 0; i < 21; i++) {
+      const d = document.createElement('div'); d.className = 'dot'; d.id = 'm2d'+dir+i; c.appendChild(d);
+    }
+  });
+}
+
+function m2_updateProgress() {
+  const cu = state2.counterUp, cd = state2.counterDown;
+  document.getElementById('m2cntUp').textContent   = cu+'/21';
+  document.getElementById('m2cntDown').textContent = cd+'/21';
+  document.getElementById('m2pfill').style.width   = ((cu+cd)/42*100)+'%';
+  [{key:'Up',n:cu},{key:'Down',n:cd}].forEach(({key,n}) => {
+    const cls = key.toLowerCase();
+    for (let i = 0; i < 21; i++) {
+      const d = document.getElementById('m2d'+key+i); if (!d) continue;
+      d.className = i < n ? 'dot done' : i === n ? 'dot cur '+cls : 'dot';
+    }
+  });
+}
+
+function m2_toggleStats() {
+  const p = document.getElementById('m2statsPanel'), a = document.getElementById('m2statsArrow');
+  const hidden = p.classList.toggle('hidden');
+  a.textContent = hidden ? '▼' : '▲';
+  if (!hidden) m2_updateStats();
+}
+
+function m2_updateStats() {
+  const panel = document.getElementById('m2statsPanel');
+  if (panel.classList.contains('hidden')) return;
+  panel.innerHTML = '';
+  [...state2.selectedIvs].forEach(ivIdx => {
+    const iv = INTERVALS[ivIdx];
+    ['up','down'].forEach(dir => {
+      const s = (state2.stats[ivIdx] || {})[dir] || {c:0, t:0};
+      const pct = s.t > 0 ? Math.round(s.c / s.t * 100) : null;
+      const col = dir === 'up' ? 'var(--accent)' : 'var(--down)';
+      const row = document.createElement('div'); row.className = 'stat-row';
+      row.innerHTML = `<span class="stat-name" style="color:${col}">${iv.a}${dir==='up'?'↑':'↓'}</span>`
+        + `<div class="stat-bar-wrap"><div class="stat-bar-fill" style="width:${pct??0}%"></div></div>`
+        + `<span class="stat-pct">${pct!==null?pct+'%':'—'}</span>`;
+      panel.appendChild(row);
+    });
+  });
+}
+
+// ════════════════════════════════════════════════════════════════════
+// MODE 3 — GENERATORE
+// ════════════════════════════════════════════════════════════════════
+
+const state3 = {
+  selectedIvs: new Set(), voices: 2, simultaneous: true, timingMs: 400,
+  register: { minSt: 36, maxSt: 60 },
+  stats: {}, currentNotes: [], currentIvs: [],
+};
+
+function m3_toggleInterval(btn, idx) {
+  if (state3.selectedIvs.has(idx)) { state3.selectedIvs.delete(idx); btn.classList.remove('on'); }
+  else { state3.selectedIvs.add(idx); btn.classList.add('on'); }
+  document.getElementById('m3genBtn').disabled = state3.selectedIvs.size === 0;
+}
+
+function m3_setVoices(btn, n) {
+  state3.voices = n;
+  document.querySelectorAll('#m3v2,#m3v3,#m3v4').forEach(b => b.classList.remove('sel'));
+  btn.classList.add('sel');
+}
+
+function m3_setSim(sim) {
+  state3.simultaneous = sim;
+  document.getElementById('m3simY').classList.toggle('sel', sim);
+  document.getElementById('m3simN').classList.toggle('sel', !sim);
+  document.getElementById('m3timingWrap').classList.toggle('hidden', sim);
+}
+
+function m3_setTiming(v) {
+  state3.timingMs = +v;
+  document.getElementById('m3timingLabel').textContent = 'Timing: '+v+'ms';
+}
+
+// ── Register slider ───────────────────────────────────────────────
+
+function initRegisterSlider() {
+  _regSliderInited = true;
+  const track = document.getElementById('m3regTrack');
+  const band  = document.getElementById('m3regBand');
+  const BASE = 12, RANGE = 72, MIN_W = 7;
+
+  let drag = null, sx = 0, sMin = 0, sMax = 0;
+
+  function toP(st)  { return (st - BASE) / RANGE * 100; }
+  function cx(e)    { return (e.touches ? e.touches[0] : e).clientX; }
+
+  function redraw() {
+    band.style.left  = toP(state3.register.minSt) + '%';
+    band.style.width = (toP(state3.register.maxSt) - toP(state3.register.minSt)) + '%';
+    const mn = semitoneToNoteName(state3.register.minSt);
+    const mx = semitoneToNoteName(state3.register.maxSt);
+    document.getElementById('m3regDisplay').textContent = mn + ' – ' + mx;
+  }
+
+  function onDown(e) {
+    const tr = track.getBoundingClientRect(), br = band.getBoundingClientRect();
+    const x  = cx(e) - tr.left;
+    const bL = br.left - tr.left, bR = br.right - tr.left;
+    const edge = Math.min(16, (bR - bL) * 0.25);
+    sx = x; sMin = state3.register.minSt; sMax = state3.register.maxSt;
+    drag = x < bL + edge ? 'L' : x > bR - edge ? 'R' : 'C';
+    e.preventDefault();
+  }
+
+  function onMove(e) {
+    if (!drag) return;
+    const tr  = track.getBoundingClientRect();
+    const dSt = Math.round((cx(e) - tr.left - sx) / tr.width * RANGE);
+    if (drag === 'C') {
+      const span = sMax - sMin;
+      let mn = sMin + dSt, mx = sMax + dSt;
+      if (mn < BASE) { mn = BASE; mx = BASE + span; }
+      if (mx > BASE + RANGE) { mx = BASE + RANGE; mn = mx - span; }
+      state3.register.minSt = mn; state3.register.maxSt = mx;
+    } else if (drag === 'L') {
+      state3.register.minSt = Math.max(BASE, Math.min(sMax - MIN_W, sMin + dSt));
+    } else {
+      state3.register.maxSt = Math.min(BASE + RANGE, Math.max(sMin + MIN_W, sMax + dSt));
+    }
+    redraw(); e.preventDefault();
+  }
+
+  band.addEventListener('mousedown',  onDown);
+  band.addEventListener('touchstart', onDown, {passive:false});
+  document.addEventListener('mousemove',  onMove);
+  document.addEventListener('touchmove',  onMove, {passive:false});
+  document.addEventListener('mouseup',    () => drag = null);
+  document.addEventListener('touchend',   () => drag = null);
+  redraw();
+}
+
+// ── Generation ────────────────────────────────────────────────────
+
+function m3_generate() {
+  const ivList = [...state3.selectedIvs];
+  if (!ivList.length) return;
+  const { minSt, maxSt } = state3.register;
+  let st = minSt + Math.floor(Math.random() * (maxSt - minSt + 1));
+  const notes = [st];
+
+  for (let v = 1; v < state3.voices; v++) {
+    const cands = shuffle(ivList);
+    for (const ivIdx of cands) {
+      const iv  = INTERVALS[ivIdx];
+      const canU = st + iv.s <= maxSt, canD = st - iv.s >= minSt;
+      if (!canU && !canD) continue;
+      const goU = canU && (!canD || Math.random() > .5);
+      st = goU ? st + iv.s : st - iv.s;
+      notes.push(st); break;
+    }
+  }
+
+  notes.sort((a,b) => a - b);
+  state3.currentNotes = notes;
+  state3.currentIvs   = computeVoiceIntervals(notes);
+
+  document.getElementById('m3pQ').classList.remove('hidden');
+  document.getElementById('m3pR').classList.add('hidden');
+  m3_play();
+}
+
+function m3_play() {
+  if (!state3.currentNotes.length) return;
+  playChord(state3.currentNotes, state3.simultaneous, state3.timingMs);
+}
+
+function m3_revealChord() {
+  const display = document.getElementById('m3chordDisplay');
+  display.innerHTML = '';
+  const notes = [...state3.currentNotes].reverse();
+  const ivs   = [...state3.currentIvs].reverse();
+  notes.forEach((st, i) => {
+    const ne = document.createElement('div'); ne.className = 'chord-note';
+    ne.textContent = semitoneToNoteName(st); display.appendChild(ne);
+    if (i < ivs.length) {
+      const ie = document.createElement('div'); ie.className = 'chord-iv-label';
+      ie.textContent = '↕ ' + ivs[i].abbr + ' (' + ivs[i].semitones + ' st)';
+      display.appendChild(ie);
+    }
+  });
+  document.getElementById('m3pQ').classList.add('hidden');
+  document.getElementById('m3pR').classList.remove('hidden');
+}
+
+function m3_judge(correct) {
+  state3.currentIvs.forEach(ivObj => {
+    if (ivObj.idx < 0) return;
+    if (!state3.stats[ivObj.idx]) state3.stats[ivObj.idx] = {c:0, t:0};
+    state3.stats[ivObj.idx].t++;
+    if (correct) state3.stats[ivObj.idx].c++;
+  });
+  m3_updateStats();
+  document.getElementById('m3pQ').classList.add('hidden');
+  document.getElementById('m3pR').classList.add('hidden');
+  state3.currentNotes = []; state3.currentIvs = [];
+}
+
+function m3_toggleStats() {
+  const p = document.getElementById('m3statsPanel'), a = document.getElementById('m3statsArrow');
+  const hidden = p.classList.toggle('hidden');
+  a.textContent = hidden ? '▼' : '▲';
+  if (!hidden) m3_updateStats();
+}
+
+function m3_updateStats() {
+  const panel = document.getElementById('m3statsPanel');
+  if (panel.classList.contains('hidden')) return;
+  panel.innerHTML = '';
+  const keys = Object.keys(state3.stats);
+  if (!keys.length) {
+    panel.innerHTML = '<p style="color:var(--dim);font-size:.8rem;text-align:center;padding:8px 0">Nessuna statistica ancora</p>';
+    return;
+  }
+  keys.forEach(k => {
+    const iv = INTERVALS[+k]; if (!iv) return;
+    const s = state3.stats[+k];
+    const pct = s.t > 0 ? Math.round(s.c / s.t * 100) : null;
+    const row = document.createElement('div'); row.className = 'stat-row';
+    row.innerHTML = `<span class="stat-name" style="color:var(--accent)">${iv.a}</span>`
+      + `<div class="stat-bar-wrap"><div class="stat-bar-fill" style="width:${pct??0}%"></div></div>`
+      + `<span class="stat-pct">${pct!==null?pct+'%':'—'}</span>`;
+    panel.appendChild(row);
+  });
+}
+
+// ════════════════════════════════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════════════════════════════════
+
+INTERVALS.forEach((iv, idx) => {
+  const c = document.querySelector('.ibtns[data-g="'+iv.g+'"]');
+  if (c) { const b = document.createElement('button'); b.className='ibtn'; b.textContent=iv.a; b.title=iv.n; b.onclick=()=>selectInterval(idx); c.appendChild(b); }
+
+  ['m2ivList','m3ivList'].forEach((listId, li) => {
+    const container = document.getElementById(listId);
+    const b = document.createElement('button'); b.className='iv-toggle'; b.textContent=iv.a; b.title=iv.n;
+    b.onclick = li === 0 ? () => m2_toggleInterval(b, idx) : () => m3_toggleInterval(b, idx);
+    container.appendChild(b);
+  });
+});
+
+buildDots();
+</script>
+</body>
+</html>

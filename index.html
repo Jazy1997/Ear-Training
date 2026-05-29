@@ -22,6 +22,12 @@ h1{font-size:1.5rem;font-weight:900;color:var(--accent);
 .mode{color:var(--dim);font-size:.78rem;letter-spacing:1px;
       text-align:center;margin:4px 0 14px}
 
+/* ── volume row ── */
+.vol-row{display:flex;align-items:center;gap:10px;width:100%;max-width:400px;margin:8px 0 4px}
+.vol-row label{color:var(--dim);font-size:.75rem;white-space:nowrap;min-width:68px}
+.vol-row input{flex:1;accent-color:var(--accent);cursor:pointer}
+.vol-row span{color:var(--dim);font-size:.75rem;min-width:34px;text-align:right}
+
 /* ── tab bar ── */
 .tab-bar{display:flex;gap:6px;margin-bottom:16px;width:100%;max-width:400px}
 .tab{flex:1;background:var(--s2);border:2px solid transparent;border-radius:9px;
@@ -47,6 +53,15 @@ h1{font-size:1.5rem;font-weight:900;color:var(--accent);
       transition:border-color .15s,background .15s,color .15s}
 .ibtn:hover{border-color:var(--accent);color:var(--accent)}
 .ibtn.sel{background:var(--accent);border-color:var(--accent);color:#111}
+
+/* ── direction flags (mode 1) ── */
+.dir-flags{display:flex;gap:8px;margin:6px 0 0}
+.dir-flag{background:var(--s2);border:2px solid transparent;border-radius:7px;
+          color:var(--dim);cursor:pointer;font-family:inherit;font-size:.82rem;
+          font-weight:700;padding:7px 14px;transition:all .15s;flex:1;text-align:center}
+.dir-flag:hover{border-color:var(--accent);color:var(--accent)}
+.dir-flag.on-up{background:var(--accent);border-color:var(--accent);color:#111}
+.dir-flag.on-down{background:var(--down);border-color:var(--down);color:#fff}
 
 hr{border:none;border-top:1px solid var(--s3);margin:20px 0}
 
@@ -76,6 +91,10 @@ hr{border:none;border-top:1px solid var(--s3);margin:20px 0}
 .btn-err{background:var(--err);color:#fff}
 .btn-play{background:var(--s3);border:2px solid var(--accent);
           color:var(--accent);font-size:1.05rem;padding:9px 18px;width:auto}
+.btn-back{background:var(--s3);border:2px solid var(--dim);border-radius:9px;
+          color:var(--dim);cursor:pointer;font-family:inherit;font-size:.78rem;
+          font-weight:600;padding:7px 14px;transition:all .15s;width:auto}
+.btn-back:hover{border-color:var(--text);color:var(--text)}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
 .mt12{margin-top:12px}
 
@@ -157,10 +176,15 @@ input[type=range]{width:100%;accent-color:var(--accent);cursor:pointer}
 .reg-band{position:absolute;top:0;height:100%;background:var(--accent);
           border-radius:14px;opacity:.65;cursor:grab;min-width:8px}
 .reg-band:active{cursor:grabbing}
+.reg-handle-l,.reg-handle-r{position:absolute;top:50%;transform:translateY(-50%);
+  width:12px;height:20px;background:var(--surface);border-radius:6px;
+  border:2px solid rgba(255,255,255,.35);pointer-events:none}
+.reg-handle-l{left:3px}.reg-handle-r{right:3px}
 .reg-labels{display:flex;justify-content:space-between;
             font-size:.63rem;color:var(--dim);margin-top:4px;padding:0 2px}
 .reg-display{text-align:center;font-size:.82rem;color:var(--accent);
              font-weight:700;margin-top:5px}
+.reg-hint{text-align:center;font-size:.65rem;color:var(--dim);margin-top:2px}
 
 /* ── stats ── */
 .stats-toggle{cursor:pointer;display:flex;justify-content:space-between;
@@ -178,7 +202,18 @@ input[type=range]{width:100%;accent-color:var(--accent);cursor:pointer}
 .chord-reveal{display:flex;flex-direction:column;align-items:center;gap:3px;
               background:var(--s2);border-radius:var(--r);padding:18px;margin:12px 0}
 .chord-note{font-size:1.6rem;font-weight:900;color:var(--ok)}
+.chord-note.highlight{color:var(--accent);font-size:2rem}
 .chord-iv-label{font-size:.72rem;color:var(--dim);letter-spacing:.5px}
+
+/* ── horizontal chord layout (sequential) ── */
+.chord-reveal.horiz{flex-direction:row;align-items:center;justify-content:center;
+                    gap:0;overflow-x:auto;flex-wrap:wrap;padding:14px 12px}
+.chord-reveal.horiz .chord-note{font-size:1.4rem}
+.chord-reveal.horiz .chord-note.highlight{font-size:1.6rem}
+.chord-iv-horiz{display:flex;flex-direction:column;align-items:center;
+                padding:0 6px;gap:2px}
+.chord-iv-horiz .chord-iv-label{font-size:.62rem}
+.iv-arrow{font-size:.8rem;color:var(--dim)}
 
 /* ── utils ── */
 .hidden{display:none!important}
@@ -193,6 +228,14 @@ input[type=range]{width:100%;accent-color:var(--accent);cursor:pointer}
 <body>
 
 <h1>Ear Training</h1>
+
+<div class="vol-row">
+  <label for="volSlider">🔊 Volume</label>
+  <input type="range" id="volSlider" min="0" max="100" step="1" value="40"
+         oninput="setMasterVolume(this.value)">
+  <span id="volVal">40%</span>
+</div>
+
 <p class="mode" id="modeLabel">Modalità 1 — Calcolo</p>
 
 <div class="tab-bar">
@@ -213,6 +256,11 @@ input[type=range]{width:100%;accent-color:var(--accent);cursor:pointer}
       <div class="group"><span class="glabel">4e / 5e</span><div class="ibtns" data-g="45"></div></div>
       <div class="group"><span class="glabel">6e / 7e</span><div class="ibtns" data-g="67"></div></div>
       <div class="group"><span class="glabel">Ottava</span><div class="ibtns" data-g="8"></div></div>
+    </div>
+    <div class="sel-title mt12">Direzione</div>
+    <div class="dir-flags">
+      <button class="dir-flag on-up" id="m1dirUp" onclick="m1_toggleDir('up')">↑ Ascendente</button>
+      <button class="dir-flag on-down" id="m1dirDown" onclick="m1_toggleDir('down')">↓ Discendente</button>
     </div>
   </div>
 
@@ -258,18 +306,18 @@ input[type=range]{width:100%;accent-color:var(--accent);cursor:pointer}
       <div class="win fade-in">
         <div class="wicon">🏆</div>
         <div class="wtitle">Perfetto!</div>
-        <p class="wsub">Tutte e 42 le combinazioni azzeccate!</p>
+        <p class="wsub">Tutte le combinazioni azzeccate!</p>
         <button class="btn btn-a" onclick="startRound()">Ricomincia</button>
       </div>
     </div>
 
     <div id="prog" class="hidden">
-      <div class="prog-row">
+      <div class="prog-row" id="progRowUp">
         <span class="prog-dir up">↑</span>
         <div class="dots" id="dotsUp"></div>
         <span class="prog-count" id="cntUp">0/21</span>
       </div>
-      <div class="prog-row">
+      <div class="prog-row" id="progRowDown">
         <span class="prog-dir down">↓</span>
         <div class="dots" id="dotsDown"></div>
         <span class="prog-count" id="cntDown">0/21</span>
@@ -306,6 +354,9 @@ input[type=range]{width:100%;accent-color:var(--accent);cursor:pointer}
 
   <!-- game panel -->
   <div id="m2game" class="hidden">
+    <div style="display:flex;justify-content:flex-start;margin-bottom:4px">
+      <button class="btn-back" onclick="m2_backToSetup()">← Impostazioni</button>
+    </div>
     <hr>
 
     <div id="m2pQ">
@@ -337,8 +388,6 @@ input[type=range]{width:100%;accent-color:var(--accent);cursor:pointer}
         <div class="wtitle">Perfetto!</div>
         <p class="wsub">Tutte e 42 le note riconosciute!</p>
         <button class="btn btn-a" onclick="m2_start()">Ricomincia</button>
-        <button class="btn mt12" style="background:var(--s3);color:var(--text)"
-                onclick="m2_backToSetup()">Cambia impostazioni</button>
       </div>
     </div>
 
@@ -391,13 +440,23 @@ input[type=range]{width:100%;accent-color:var(--accent);cursor:pointer}
   <div class="sel-title mt12">Registro</div>
   <div class="reg-wrap">
     <div class="reg-track" id="m3regTrack">
-      <div class="reg-band" id="m3regBand"></div>
+      <div class="reg-band" id="m3regBand">
+        <div class="reg-handle-l"></div>
+        <div class="reg-handle-r"></div>
+      </div>
     </div>
     <div class="reg-labels">
       <span>C1</span><span>C2</span><span>C3</span><span>C4</span>
       <span>C5</span><span>C6</span><span>C7</span>
     </div>
     <div class="reg-display" id="m3regDisplay">C3 – C5</div>
+    <div class="reg-hint">trascina i bordi ◀▶ per spostare · su/giù ↕ per allargare/stringere</div>
+  </div>
+
+  <div class="sel-title mt12">Nota da rivelare</div>
+  <div class="style-row2">
+    <button class="style-btn sel" id="m3revL" onclick="m3_setRevealNote('low')">↓ Nota più bassa</button>
+    <button class="style-btn"    id="m3revH" onclick="m3_setRevealNote('high')">↑ Nota più alta</button>
   </div>
 
   <hr>
@@ -415,7 +474,7 @@ input[type=range]{width:100%;accent-color:var(--accent);cursor:pointer}
   </div>
 
   <div id="m3pR" class="hidden">
-    <div class="chord-reveal fade-in" id="m3chordDisplay"></div>
+    <div id="m3chordDisplay" class="chord-reveal fade-in"></div>
     <button class="btn btn-play mt12" style="width:100%" onclick="m3_play()">♪ Riascolta</button>
     <p class="judge-hint">Hai riconosciuto gli intervalli?</p>
     <div class="row2">
@@ -508,41 +567,73 @@ function computeVoiceIntervals(stList) {
 
 // ── AUDIO ──────────────────────────────────────────────────────────────
 
-let _ctx = null;
+let _ctx = null, _masterGain = null, _masterVol = 0.40;
+
 function getCtx() {
-  if (!_ctx) _ctx = new (window.AudioContext || window.webkitAudioContext)();
+  if (!_ctx) {
+    _ctx = new (window.AudioContext || window.webkitAudioContext)();
+    _masterGain = _ctx.createGain();
+    _masterGain.gain.value = _masterVol;
+    _masterGain.connect(_ctx.destination);
+  }
   if (_ctx.state === 'suspended') _ctx.resume();
   return _ctx;
 }
 
-function playNote(semitones) {
+function setMasterVolume(v) {
+  _masterVol = v / 100;
+  document.getElementById('volVal').textContent = v + '%';
+  if (_masterGain) _masterGain.gain.setTargetAtTime(_masterVol, _ctx.currentTime, 0.01);
+}
+
+// Track active oscillators so we can stop them
+let _activeOsc = [];
+
+function stopAllSounds() {
+  if (!_ctx) return;
+  const now = _ctx.currentTime;
+  _activeOsc.forEach(({o, g}) => {
+    try {
+      g.gain.cancelScheduledValues(now);
+      g.gain.setTargetAtTime(0, now, 0.015);
+      o.stop(now + 0.05);
+    } catch(e) {}
+  });
+  _activeOsc = [];
+}
+
+function _makeOsc(freq, amp, t0, t1, tSus, t3) {
+  const ctx = getCtx();
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.connect(g); g.connect(_masterGain);
+  o.type = 'sine'; o.frequency.value = freq;
+  g.gain.setValueAtTime(0, t0);
+  g.gain.linearRampToValueAtTime(amp, t1);
+  g.gain.setValueAtTime(amp, tSus);
+  g.gain.exponentialRampToValueAtTime(.0001, t3);
+  o.start(t0); o.stop(t3);
+  _activeOsc.push({o, g});
+}
+
+// voiceScale reduces amplitude when many voices play simultaneously
+function playNote(semitones, voiceScale) {
   const ctx = getCtx(), freq = 261.63 * Math.pow(2, semitones / 12), now = ctx.currentTime;
+  const sc = voiceScale || 1;
   [[1,.55],[2,.22],[3,.12],[4,.06],[6,.03]].forEach(([h,amp]) => {
-    const o = ctx.createOscillator(), g = ctx.createGain();
-    o.connect(g); g.connect(ctx.destination);
-    o.type = 'sine'; o.frequency.value = freq * h;
-    g.gain.setValueAtTime(0, now);
-    g.gain.linearRampToValueAtTime(amp, now + .007);
-    g.gain.exponentialRampToValueAtTime(.0001, now + 2.3);
-    o.start(now); o.stop(now + 2.3);
+    _makeOsc(freq * h, amp * sc, now, now + .007, now + .007, now + 2.3);
   });
 }
 
-function playNoteControlled(semitones, t0, t1, t2, t3) {
+function playNoteControlled(semitones, t0, t1, t2, t3, voiceScale) {
   const ctx = getCtx(), freq = 261.63 * Math.pow(2, semitones / 12);
+  const sc = voiceScale || 1;
   [[1,.55],[2,.22],[3,.12],[4,.06],[6,.03]].forEach(([h,amp]) => {
-    const o = ctx.createOscillator(), g = ctx.createGain();
-    o.connect(g); g.connect(ctx.destination);
-    o.type = 'sine'; o.frequency.value = freq * h;
-    g.gain.setValueAtTime(0, t0);
-    g.gain.linearRampToValueAtTime(amp, t1);
-    g.gain.setValueAtTime(amp, t2);
-    g.gain.exponentialRampToValueAtTime(.0001, t3);
-    o.start(t0); o.stop(t3);
+    _makeOsc(freq * h, amp * sc, t0, t1, t2, t3);
   });
 }
 
 function playIntervalStyled(rootSt, targetSt, style, ms) {
+  stopAllSounds();
   const ctx = getCtx(), now = ctx.currentTime, d = ms / 1000;
   if (style === 'legato-tenuto') {
     playNoteControlled(rootSt,   now,     now+.007, now+2.5,       now+2.8);
@@ -560,14 +651,18 @@ function playIntervalStyled(rootSt, targetSt, style, ms) {
 }
 
 function playChord(stList, simultaneous, ms) {
+  stopAllSounds();
   const ctx = getCtx(), now = ctx.currentTime;
+  const n = stList.length;
+  // scale amplitude by 1/sqrt(n) to prevent clipping with many voices
+  const sc = 1 / Math.sqrt(n);
   if (simultaneous) {
-    stList.forEach(st => playNote(st - 48));
+    stList.forEach(st => playNote(st - 48, sc));
   } else {
     const d = ms / 1000;
     stList.forEach((st, i) => {
       const t = now + i * d;
-      playNoteControlled(st - 48, t, t + .007, t + 1.5, t + 2.0);
+      playNoteControlled(st - 48, t, t + .007, t + 1.5, t + 2.0, sc);
     });
   }
 }
@@ -589,6 +684,7 @@ const modeTitles = ['','Modalità 1 — Calcolo','Modalità 2 — Ascolto','Moda
 let _regSliderInited = false;
 
 function selectMode(n) {
+  stopAllSounds();
   [1,2,3].forEach(i => {
     document.getElementById('mode'+i).classList.toggle('hidden', i !== n);
     document.getElementById('tab'+i).classList.toggle('active', i === n);
@@ -601,23 +697,46 @@ function selectMode(n) {
 // MODE 1
 // ════════════════════════════════════════════════════════════════════
 
-const state = { ivIdx:null, poolUp:[], poolDown:[], counterUp:0, counterDown:0, note:null, direction:null };
+const state = {
+  ivIdx:null, poolUp:[], poolDown:[], counterUp:0, counterDown:0,
+  note:null, direction:null,
+  dirUp: true, dirDown: true,
+};
+
+function m1_toggleDir(dir) {
+  const otherOn = dir === 'up' ? state.dirDown : state.dirUp;
+  const currentOn = dir === 'up' ? state.dirUp : state.dirDown;
+  // prevent turning off both
+  if (currentOn && !otherOn) return;
+  if (dir === 'up') state.dirUp = !state.dirUp;
+  else state.dirDown = !state.dirDown;
+  const btn = document.getElementById(dir === 'up' ? 'm1dirUp' : 'm1dirDown');
+  if (dir === 'up') btn.className = 'dir-flag' + (state.dirUp ? ' on-up' : '');
+  else btn.className = 'dir-flag' + (state.dirDown ? ' on-down' : '');
+}
 
 function pickDirection() {
-  const u = state.poolUp.length, d = state.poolDown.length;
+  const u = state.dirUp  ? state.poolUp.length  : 0;
+  const d = state.dirDown ? state.poolDown.length : 0;
+  if (!u && !d) return null;
   if (!u) return 'down'; if (!d) return 'up';
   return Math.random() * (u + d) < u ? 'up' : 'down';
 }
 
 function startRound() {
-  state.poolUp = shuffle([...ALL_NOTES]); state.poolDown = shuffle([...ALL_NOTES]);
+  state.poolUp = state.dirUp   ? shuffle([...ALL_NOTES]) : [];
+  state.poolDown = state.dirDown ? shuffle([...ALL_NOTES]) : [];
   state.counterUp = state.counterDown = 0;
+  // show/hide progress rows based on active directions
+  document.getElementById('progRowUp').classList.toggle('hidden', !state.dirUp);
+  document.getElementById('progRowDown').classList.toggle('hidden', !state.dirDown);
   buildDots(); updateProgress(); nextNote();
 }
 
 function nextNote() {
   if (!state.poolUp.length && !state.poolDown.length) { showPhase('W'); return; }
   state.direction = pickDirection();
+  if (!state.direction) { showPhase('W'); return; }
   state.note = (state.direction === 'up' ? state.poolUp : state.poolDown).pop();
   showPhase('Q'); updateProgress();
   setTimeout(playCurrentNote, 120);
@@ -659,7 +778,7 @@ function markWrong() {
 function playCurrentNote() { if (NOTE_ST[state.note] !== undefined) playNote(NOTE_ST[state.note]); }
 function answerSt(dir) { const iv = INTERVALS[state.ivIdx]; return NOTE_ST[state.note] + (dir === 'down' ? -1 : 1) * iv.s; }
 function playAnswerNote(dir) { playNote(answerSt(dir)); }
-function playInterval(dir) { playCurrentNote(); setTimeout(() => playAnswerNote(dir), 900); }
+function playInterval(dir) { stopAllSounds(); playCurrentNote(); setTimeout(() => playAnswerNote(dir), 900); }
 
 function showPhase(p) {
   ['Q','R','W'].forEach(x => document.getElementById('p'+x).classList.toggle('hidden', x !== p));
@@ -679,7 +798,8 @@ function showPhase(p) {
 function buildDots() {
   ['Up','Down'].forEach(dir => {
     const c = document.getElementById('dots'+dir); c.innerHTML = '';
-    for (let i = 0; i < 21; i++) {
+    const count = dir === 'Up' ? (state.dirUp ? 21 : 0) : (state.dirDown ? 21 : 0);
+    for (let i = 0; i < count; i++) {
       const d = document.createElement('div'); d.className = 'dot'; d.id = 'd'+dir+i; c.appendChild(d);
     }
   });
@@ -687,12 +807,16 @@ function buildDots() {
 
 function updateProgress() {
   const cu = state.counterUp, cd = state.counterDown;
-  document.getElementById('cntUp').textContent   = cu+'/21';
-  document.getElementById('cntDown').textContent = cd+'/21';
-  document.getElementById('pfill').style.width   = ((cu+cd)/42*100)+'%';
+  const totalUp   = state.dirUp   ? 21 : 0;
+  const totalDown = state.dirDown ? 21 : 0;
+  const total = totalUp + totalDown;
+  document.getElementById('cntUp').textContent   = cu+'/'+totalUp;
+  document.getElementById('cntDown').textContent = cd+'/'+totalDown;
+  document.getElementById('pfill').style.width   = total > 0 ? ((cu+cd)/total*100)+'%' : '0%';
   [{key:'Up',n:cu},{key:'Down',n:cd}].forEach(({key,n}) => {
+    const maxDots = key === 'Up' ? (state.dirUp ? 21 : 0) : (state.dirDown ? 21 : 0);
     const cls = key.toLowerCase();
-    for (let i = 0; i < 21; i++) {
+    for (let i = 0; i < maxDots; i++) {
       const d = document.getElementById('d'+key+i); if (!d) continue;
       d.className = i < n ? 'dot done' : i === n ? 'dot cur '+cls : 'dot';
     }
@@ -752,6 +876,7 @@ function m2_start() {
 }
 
 function m2_backToSetup() {
+  stopAllSounds();
   document.getElementById('m2game').classList.add('hidden');
   document.getElementById('m2setup').classList.remove('hidden');
 }
@@ -897,6 +1022,7 @@ const state3 = {
   selectedIvs: new Set(), voices: 2, simultaneous: true, timingMs: 400,
   register: { minSt: 36, maxSt: 60 },
   stats: {}, currentNotes: [], currentIvs: [],
+  revealNote: 'low',
 };
 
 function m3_toggleInterval(btn, idx) {
@@ -923,6 +1049,12 @@ function m3_setTiming(v) {
   document.getElementById('m3timingLabel').textContent = 'Timing: '+v+'ms';
 }
 
+function m3_setRevealNote(which) {
+  state3.revealNote = which;
+  document.getElementById('m3revL').classList.toggle('sel', which === 'low');
+  document.getElementById('m3revH').classList.toggle('sel', which === 'high');
+}
+
 // ── Register slider ───────────────────────────────────────────────
 
 function initRegisterSlider() {
@@ -931,10 +1063,11 @@ function initRegisterSlider() {
   const band  = document.getElementById('m3regBand');
   const BASE = 12, RANGE = 72, MIN_W = 7;
 
-  let drag = null, sx = 0, sMin = 0, sMax = 0;
+  let drag = null, sx = 0, sy = 0, sMin = 0, sMax = 0;
 
   function toP(st)  { return (st - BASE) / RANGE * 100; }
   function cx(e)    { return (e.touches ? e.touches[0] : e).clientX; }
+  function cy(e)    { return (e.touches ? e.touches[0] : e).clientY; }
 
   function redraw() {
     band.style.left  = toP(state3.register.minSt) + '%';
@@ -948,8 +1081,10 @@ function initRegisterSlider() {
     const tr = track.getBoundingClientRect(), br = band.getBoundingClientRect();
     const x  = cx(e) - tr.left;
     const bL = br.left - tr.left, bR = br.right - tr.left;
-    const edge = Math.min(16, (bR - bL) * 0.25);
-    sx = x; sMin = state3.register.minSt; sMax = state3.register.maxSt;
+    const edge = Math.min(20, (bR - bL) * 0.3);
+    sx = cx(e); sy = cy(e);
+    sMin = state3.register.minSt; sMax = state3.register.maxSt;
+    // left edge, right edge, or center
     drag = x < bL + edge ? 'L' : x > bR - edge ? 'R' : 'C';
     e.preventDefault();
   }
@@ -957,13 +1092,28 @@ function initRegisterSlider() {
   function onMove(e) {
     if (!drag) return;
     const tr  = track.getBoundingClientRect();
-    const dSt = Math.round((cx(e) - tr.left - sx) / tr.width * RANGE);
+    const dX = cx(e) - sx;
+    const dY = sy - cy(e); // positive = dragged up
+    const dSt = Math.round(dX / tr.width * RANGE);
+
     if (drag === 'C') {
+      // Horizontal: move band; Vertical: expand/contract symmetrically
+      const dStY = Math.round(dY / tr.height * RANGE * 2); // amplify vertical
       const span = sMax - sMin;
-      let mn = sMin + dSt, mx = sMax + dSt;
-      if (mn < BASE) { mn = BASE; mx = BASE + span; }
-      if (mx > BASE + RANGE) { mx = BASE + RANGE; mn = mx - span; }
-      state3.register.minSt = mn; state3.register.maxSt = mx;
+      if (Math.abs(dY) > Math.abs(dX) * 0.5) {
+        // vertical dominates: expand/contract
+        const half = Math.round(dStY / 2);
+        let mn = sMin - half, mx = sMax + half;
+        if (mx - mn < MIN_W) { const mid = (mn + mx) / 2; mn = mid - MIN_W/2; mx = mid + MIN_W/2; }
+        mn = Math.max(BASE, mn); mx = Math.min(BASE + RANGE, mx);
+        state3.register.minSt = Math.round(mn); state3.register.maxSt = Math.round(mx);
+      } else {
+        // horizontal: move
+        let mn = sMin + dSt, mx = sMax + dSt;
+        if (mn < BASE) { mn = BASE; mx = BASE + span; }
+        if (mx > BASE + RANGE) { mx = BASE + RANGE; mn = mx - span; }
+        state3.register.minSt = mn; state3.register.maxSt = mx;
+      }
     } else if (drag === 'L') {
       state3.register.minSt = Math.max(BASE, Math.min(sMax - MIN_W, sMin + dSt));
     } else {
@@ -1019,17 +1169,45 @@ function m3_play() {
 function m3_revealChord() {
   const display = document.getElementById('m3chordDisplay');
   display.innerHTML = '';
-  const notes = [...state3.currentNotes].reverse();
-  const ivs   = [...state3.currentIvs].reverse();
-  notes.forEach((st, i) => {
-    const ne = document.createElement('div'); ne.className = 'chord-note';
-    ne.textContent = semitoneToNoteName(st); display.appendChild(ne);
-    if (i < ivs.length) {
-      const ie = document.createElement('div'); ie.className = 'chord-iv-label';
-      ie.textContent = '↕ ' + ivs[i].abbr + ' (' + ivs[i].semitones + ' st)';
-      display.appendChild(ie);
-    }
-  });
+
+  const highlightSt = state3.revealNote === 'high'
+    ? Math.max(...state3.currentNotes)
+    : Math.min(...state3.currentNotes);
+
+  if (!state3.simultaneous) {
+    // Horizontal layout: notes in playback order (low to high, as sorted)
+    display.className = 'chord-reveal horiz fade-in';
+    state3.currentNotes.forEach((st, i) => {
+      const ne = document.createElement('div');
+      ne.className = 'chord-note' + (st === highlightSt ? ' highlight' : '');
+      ne.textContent = semitoneToNoteName(st);
+      display.appendChild(ne);
+      if (i < state3.currentIvs.length) {
+        const wrap = document.createElement('div'); wrap.className = 'chord-iv-horiz';
+        const arrow = document.createElement('div'); arrow.className = 'iv-arrow'; arrow.textContent = '→';
+        const label = document.createElement('div'); label.className = 'chord-iv-label';
+        label.textContent = state3.currentIvs[i].abbr;
+        wrap.appendChild(arrow); wrap.appendChild(label);
+        display.appendChild(wrap);
+      }
+    });
+  } else {
+    // Vertical layout (default): highest note on top
+    display.className = 'chord-reveal fade-in';
+    const notes = [...state3.currentNotes].reverse();
+    const ivs   = [...state3.currentIvs].reverse();
+    notes.forEach((st, i) => {
+      const ne = document.createElement('div');
+      ne.className = 'chord-note' + (st === highlightSt ? ' highlight' : '');
+      ne.textContent = semitoneToNoteName(st); display.appendChild(ne);
+      if (i < ivs.length) {
+        const ie = document.createElement('div'); ie.className = 'chord-iv-label';
+        ie.textContent = '↕ ' + ivs[i].abbr + ' (' + ivs[i].semitones + ' st)';
+        display.appendChild(ie);
+      }
+    });
+  }
+
   document.getElementById('m3pQ').classList.add('hidden');
   document.getElementById('m3pR').classList.remove('hidden');
 }
